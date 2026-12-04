@@ -1,3 +1,4 @@
+
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>선생님 탈출!</title>
 <style>
 :root{--bg:#10131c;--fg:#f2f4f8;--ac:#ffcf33;--pn:#1d2333;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -15,22 +16,16 @@ input{background:#fff;color:#111;width:60%}
 #pad{position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:3;display:grid;grid-template-columns:repeat(3,54px);gap:4px}
 #pad button{height:54px;margin:0;opacity:.65;touch-action:none}
 #inv{position:fixed;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:3;display:flex;flex-direction:column}
-#inv button{opacity:.9;font-size:13px;padding:8px 10px}
-
-#jumpscare{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:80}#jumpscare[hidden]{display:none}#skipJumpscare{position:fixed;right:14px;bottom:14px;z-index:82;padding:12px 18px}#jumpFallback{position:fixed;inset:0;z-index:85;background:#050505;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}#jumpFallback[hidden]{display:none}#jumpFallback .inner{max-width:460px}#jumpFallback button{margin:8px;padding:12px 18px}
+#inv button{opacity:.85}
 </style></head><body>
 <canvas id="c"></canvas>
-<video id="jumpscare" src="jumpscare.mp4" preload="none" playsinline hidden></video>
-<button id="skipJumpscare" hidden>건너뛰기</button>
-<div id="jumpFallback" hidden><div class="inner"><h2>점프스케어 MP4를 찾을 수 없어요</h2><p id="jumpFallbackMsg">HTML 파일과 같은 폴더에 jumpscare.mp4를 넣거나 직접 선택해 주세요.</p><input id="jumpFile" type="file" accept="video/mp4,video/*" hidden><button id="chooseJumpFile">MP4 영상 선택</button><button id="jumpToShop">영상 없이 상점으로</button></div></div>
 <div id="hud"><span id="h1"></span><span id="h2"></span></div><div id="toast"></div><canvas id="mp" width="130" height="130" style="display:none;position:fixed;right:8px;top:calc(40px + env(safe-area-inset-top,0px));z-index:3;border-radius:8px;background:rgba(0,0,0,.35);opacity:.8;width:min(24vw,96px);height:min(24vw,96px);pointer-events:none"></canvas><button id="mt" title="미니맵 (M)" style="position:fixed;left:8px;top:calc(40px + env(safe-area-inset-top,0px));z-index:3;padding:4px 8px;opacity:.7">🗺️</button>
 <div id="pad"><span></span><button data-k="KeyW">▲</button><span></span><button data-k="KeyA">◀</button><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button></div>
-<div id="inv"><button id="u1"></button><button id="u2"></button><button id="u3"></button><button id="u4"></button><button id="u5"></button></div>
+<div id="inv"><button id="u1"></button><button id="u2"></button><button id="u3"></button></div>
 <div class="ov" id="menu"><div class="box"><h2>🏫 선생님 탈출!</h2><input id="nick" placeholder="닉네임" maxlength="8"><br><button id="create">방 만들기</button><hr><input id="code" placeholder="방 코드" maxlength="4" style="text-transform:uppercase"><button id="join">입장</button><p id="mm"></p></div></div>
-<div class="ov" id="lobby" hidden><div class="box"><h3>방 코드</h3><h1 id="rc" style="letter-spacing:6px;color:var(--ac)"></h1><p id="pl"></p><small>5학년 2학기 ‘평균과 가능성’ 문제 20개<br>같은 코드 = 같은 맵·같은 문제<br>W/S 이동 · A/D 또는 드래그로 회전 · 1·2·3 아이템</small><br><button id="go">시작!</button><button id="back">뒤로</button></div></div>
+<div class="ov" id="lobby" hidden><div class="box"><h3>방 코드</h3><h1 id="rc" style="letter-spacing:6px;color:var(--ac)"></h1><p id="pl"></p><small>5학년 2학기 ‘평균과 가능성’ 문제 20개<br>같은 코드 = 같은 방! 친구와 함께 (문제는 다 같이 풀어요)<br>W/S 이동 · A/D 또는 드래그로 회전 · 1·2·3 아이템</small><br><button id="go">시작!</button><button id="back">뒤로</button></div></div>
 <div class="ov" id="quiz" hidden><div class="box"><h3 id="qn"></h3><h3 id="qq" style="line-height:1.5"></h3><div id="qo"></div></div></div>
 <div class="ov" id="end" hidden><div class="box"><h2 id="et"></h2><p id="ed"></p><button id="again">다시하기</button><button id="tomenu">메뉴</button></div></div>
-<div class="ov" id="shop" hidden><div class="box" style="max-height:88vh;overflow:auto"><h2>🛒 부활 상점</h2><p>잡혔지만 다시 도전할 수 있어요!</p><h3 id="coins">🪙 0 코인</h3><div id="shopitems" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left"><button data-buy="s">🥤 사이다 · 15</button><button data-buy="t">🍅 토마토 · 10</button><button data-buy="h">⛓️ 수갑 · 20</button><button data-buy="b">🏏 방망이 · 25</button><button data-buy="g">🔫 글록(게임용 기절탄) · 35</button><button data-buy="bk">📚 교과서 3개당 1문제 모드 · 30</button><button id="sellSoda">🥤 사이다 팔기</button><button id="sellTomato">🍅 토마토 팔기</button></div><p id="shopmsg">아이템을 구매한 뒤 다시 시작하세요.</p><button id="revive">다시 도전하기</button><button id="shopmenu">메뉴</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 /* ===== asset.js — 모든 3D 애셋(모델·재질) 묶음. 플레이어는 수정 불가, 이 파일에서만 관리 ===== */
@@ -127,8 +122,6 @@ master:on=>{if(ac)amb.gain.setTargetAtTime(on?1:0,ac.currentTime,.1)}}})();</scr
 <script>
 const $=id=>document.getElementById(id),N=21,D=[[1,0],[-1,0],[0,1],[0,-1]];
 let g,rnd,room,name,ren,sc,cam,P,T,items,solved,quiz,boost,tf,ts,pen,tm,run=0,last=0,yaw,inv,dm,bt,msgT,exitM,exitWarn,keys={},tmesh;
-let bookStack=0, coins=0, deathRewarded=false, bookMode3=false, pendingInv={s:0,h:0,t:0,b:0,g:0};
-try{coins=Number(localStorage.getItem('teacher_escape_coins')||0);bookMode3=localStorage.getItem('teacher_escape_bookmode3')==='1'||localStorage.getItem('teacher_escape_bookpermit')==='1';pendingInv={...pendingInv,...JSON.parse(localStorage.getItem('teacher_escape_items')||'{}')}}catch(e){coins=0}
 function mk(s){let a=0;for(const c of s)a=(a*31+c.charCodeAt(0))>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 const WD=['불가능하다','아닐 것 같다','반반이다','일 것 같다','확실하다'];
 const PW=[['주사위를 굴려 7의 눈이 나올 가능성',0],['동전을 던져 숫자 면이 나올 가능성',2],['주사위를 굴려 6 이하의 눈이 나올 가능성',4],['주사위를 굴려 짝수의 눈이 나올 가능성',2],['검은 공만 5개 든 주머니에서 흰 공을 꺼낼 가능성',0],['주사위를 굴려 5 이상의 눈이 나올 가능성',1],['주사위를 굴려 1이 아닌 눈이 나올 가능성',3],['빨간 구슬 5개와 파란 구슬 1개 중 파란 구슬을 뽑을 가능성',1],['내일 해가 서쪽에서 뜰 가능성',0],['오늘이 목요일일 때 내일이 금요일일 가능성',4],['8칸 중 7칸이 빨간색인 회전판에서 빨간색이 나올 가능성',3],['동전을 던져 그림 면이 나올 가능성',2]];
@@ -148,13 +141,18 @@ else{const y=2+r(9),b=3+r(12);if(i%2){q=(y*b)+' ÷ '+y;a=b}else{q=(b+2)+'² − 
 const s=new Set([a]);while(s.size<4){let d=r(11)-5;if(!d)d=7;s.add(Math.max(0,a+d))}
 return{q,a,o:[...s].sort(()=>rnd()-.5)}}
 const rc=()=>{const c='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=c[Math.random()*c.length|0];return s};
-function lobby(c){room=c;name=$('nick').value.trim()||'학생';$('rc').textContent=c;$('pl').textContent='👤 '+name;$('menu').hidden=1;$('lobby').hidden=0}
+function lobby(c){room=c;name=$('nick').value.trim()||'학생';$('rc').textContent=c;$('pl').textContent='👤 '+name+' · 연결 중…';$('menu').hidden=1;$('lobby').hidden=0;joinRoom(c)}
+async function joinRoom(c){await leaveRoom();try{const R0=window.claude&&await claude.use('room');if(!R0)throw 0;RM=await R0.join('te-'+c.toLowerCase());pr({n:name,g:0,st:'lobby',go:null});RM.onPeers(()=>{lobbyUI();renderRk()},()=>{});lobbyUI()}catch(e){RM=null;$('pl').textContent='👤 '+name+' · 혼자 하기 (멀티플레이 연결 안 됨)'}}
+async function leaveRoom(){if(RM){const r=RM;RM=null;try{await r.leave()}catch(e){}}}
+function lobbyUI(){if(!RM||$('lobby').hidden)return;const ps=RM.peers().filter(p=>p.kind=='viewer');$('pl').textContent='👥 '+ps.length+'명: '+ps.map(p=>(p.isMe?'⭐':'')+String(p.presence.n||'?').slice(0,8)+(p.presence.g==1?'🎮':'')).join(', ');
+const g=ps.find(p=>!p.isMe&&p.presence.go);if(g){rdv=g.presence.go;$('lobby').hidden=1;start(room)}}
+function renderRk(){const e=$('rk');if(!e||!RM)return;e.innerHTML='';allP().forEach(p=>{const d=document.createElement('div');d.textContent=(p.isMe?'⭐ ':'')+String(p.presence.n||'?').slice(0,8)+' — '+(p.presence.st=='win'?'🏁 '+p.presence.ft+'초':p.presence.st=='dead'?'😱 잡힘':'🏃 도망 중');e.appendChild(d)})}
 $('create').onclick=()=>lobby(rc());
 $('join').onclick=()=>{const c=$('code').value.trim().toUpperCase();if(c.length<4){$('mm').textContent='4자리 방 코드를 입력하세요';return}lobby(c)};
-$('back').onclick=()=>{$('lobby').hidden=1;$('menu').hidden=0};
-$('go').onclick=()=>{$('lobby').hidden=1;start(room)};
-$('again').onclick=()=>{$('end').hidden=1;$('shop').hidden=1;start(room)};
-$('tomenu').onclick=()=>{$('end').hidden=1;$('menu').hidden=0;run=0};
+$('back').onclick=()=>{$('lobby').hidden=1;$('menu').hidden=0;leaveRoom()};
+$('go').onclick=()=>{$('lobby').hidden=1;if(RM){const a=RM.peers().find(p=>!p.isMe&&p.presence.g==1&&p.presence.rd);rdv=a?a.presence.rd:Date.now();pr({go:rdv,rd:rdv,n:name})}start(room)};
+$('again').onclick=()=>{$('end').hidden=1;if(RM){pr({g:0,st:'lobby',go:null});$('lobby').hidden=0;lobbyUI()}else start(room)};
+$('tomenu').onclick=()=>{$('end').hidden=1;$('menu').hidden=0;run=0;leaveRoom()};
 let stp=0;
 function snd(dt){if(!SND.ok())return;const on=run&&!quiz;let v=0;if(on){const dx=T.x-P.x,dz=T.z-P.z,d=Math.hypot(dx,dz);v=Math.pow(Math.max(0,1-d/14),1.6);
 SND.pan(Math.max(-1,Math.min(1,(dx*Math.cos(yaw)-dz*Math.sin(yaw))/(d||1))));
@@ -177,73 +175,82 @@ const fl=new THREE.Mesh(new THREE.PlaneGeometry(N,N),A.floor());fl.rotation.x=-M
 const ce=fl.clone();ce.material=A.ceil();ce.rotation.x=Math.PI/2;ce.position.y=2.4;sc.add(ce);
 const open=[];g.forEach((row,z)=>row.forEach((v,x)=>{if(!v&&Math.abs(x-1)+Math.abs(z-1)>4&&Math.abs(x-17)+Math.abs(z-9)>2&&!(x==19&&z==19))open.push([x,z])}));open.sort(()=>rnd()-.5);
 items=[];const M=(m,t,y)=>{const[x,z]=open.pop();m.position.set(x+.5,y,z+.5);sc.add(m);return{m,t,y}};
-for(let i=0;i<60;i++){const it=M(A.book(),'p',.9);it.group=Math.floor(i/3);it.cool=0;items.push(it)}
-for(let i=0;i<3;i++){items.push(M(A.soda(),'s',.5));items.push(M(A.cuff(),'h',.6));items.push(M(A.tomato(),'t',.5))}
+for(let i=0;i<20;i++){const it=M(A.book(),'p',.9);it.q=genQ(i);it.cool=0;items.push(it)}
+for(let i=0;i<3;i++){items.push(M(A.soda(),'s',.5));items.push(M(A.cuff(),'h',.6));items.push(M(A.tomato(),'t',.5))}items.forEach((it,i)=>it.id=i);
 exitM=A.exit();exitM.position.set(19.5,0,19.5);sc.add(exitM);A.populate(sc,g,mk(code+'d'));
 tmesh=A.teacher();sc.add(tmesh);esp=new THREE.Group();const em=new THREE.LineBasicMaterial({color:0xff2d2d,depthTest:false,fog:false}),el=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(.9,2.2,.9)),em),ed=new THREE.Mesh(new THREE.OctahedronGeometry(.16),new THREE.MeshBasicMaterial({color:0xff2d2d,depthTest:false,fog:false}));el.position.y=1.1;ed.position.y=2.6;[el,ed].forEach(o=>{o.renderOrder=999;esp.add(o)});sc.add(esp);
-P={x:1.5,z:1.5};T={x:17.5,z:9.5};yaw=Math.PI;solved=0;quiz=null;boost=tf=ts=pen=0;tm=0;bookStack=0;inv={...pendingInv};pendingInv={s:0,h:0,t:0,b:0,g:0};try{localStorage.setItem('teacher_escape_items',JSON.stringify(pendingInv))}catch(e){}bt=0;dm=bfs();exitWarn=0;deathRewarded=false;
-$('mp').style.display='block';rs();toast(bookMode3?'교과서 3권을 모을 때마다 문제 1개!':'기본 모드: 교과서 1권당 문제 1개! 상점에서 3개당 1문제 모드를 구매할 수 있어요.');const ic=(n,e)=>{const u=A.icon(n);return u?'<img src="'+u+'" style="height:1.4em;vertical-align:middle">':e};[['u1','soda','🥤'],['u2','cuff','⛓️'],['u3','tomato','🍅'],['u4','book','🏏'],['u5','cuff','🔫']].forEach(([b,n,e],i)=>{$(b).innerHTML=ic(n,e)+'<span id="c'+(i+1)+'"></span>'});run=1;last=performance.now();hud()}
+P={x:1.5,z:1.5};T={x:17.5,z:9.5};yaw=-Math.PI/2*0;yaw=Math.PI;solved=0;quiz=null;boost=tf=ts=pen=0;tm=0;inv={s:0,h:0,t:0};bt=0;dm=bfs();exitWarn=0;
+SV=new Set();mySv=[];myPk=[];taken=new Set();rem={};seenF={};seenP={};wasHost=false;pnC=0;fnC=0;fkK='';pt=0;exOpen=0;ST='play';if(RM){if(!rdv)rdv=Date.now();pr({g:1,rd:rdv,st:'play',n:name,sv:[],pk:[],pn:0,fn:0,fk:'',x:1.5,z:1.5,y:Math.PI,ft:null,tx:null});setTimeout(()=>pr({go:null}),2500)}$('mp').style.display='block';rs();toast('문제 20개를 풀고 출구 문으로 탈출! 선생님은 6초 뒤에 출발해요');const ic=(n,e)=>{const u=A.icon(n);return u?'<img src="'+u+'" style="height:1.4em;vertical-align:middle">':e};[['u1','soda','🥤'],['u2','cuff','⛓️'],['u3','tomato','🍅']].forEach(([b,n,e],i)=>{$(b).innerHTML=ic(n,e)+'<span id="c'+(i+1)+'"></span>'});run=1;last=performance.now();hud()}
 function rs(){ren.setSize(innerWidth,innerHeight,false);if(cam){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}}
-function bfs(){const d=g.map(r=>r.map(()=>1e9)),px=P.x|0,pz=P.z|0;d[pz][px]=0;const q=[[px,pz]];for(let i=0;i<q.length;i++){const[x,y]=q[i];for(const[a,b]of D){const X=x+a,Y=y+b;if(g[Y][X]===0&&d[Y][X]>d[y][x]+1){d[Y][X]=d[y][x]+1;q.push([X,Y])}}}return d}
+function bfs(pl=[P]){const d=g.map(r=>r.map(()=>1e9)),q=[];for(const p of pl){const px=p.x|0,pz=p.z|0;d[pz][px]=0;q.push([px,pz])}for(let i=0;i<q.length;i++){const[x,y]=q[i];for(const[a,b]of D){const X=x+a,Y=y+b;if(g[Y][X]===0&&d[Y][X]>d[y][x]+1){d[Y][X]=d[y][x]+1;q.push([X,Y])}}}return d}
 const hit=(x,z,r)=>[[r,r],[-r,r],[r,-r],[-r,-r]].some(([a,b])=>g[Math.floor(z+b)][Math.floor(x+a)]);
 function mv(dx,dz){if(!hit(P.x+dx,P.z,.22))P.x+=dx;if(!hit(P.x,P.z+dz,.22))P.z+=dz}
 const K=(...c)=>c.some(x=>keys[x])?1:0;
 function toast(s){$('toast').textContent=s;msgT=3}
-function hud(){$('h1').textContent='📚 '+solved+'/20  ('+bookStack+'/'+(bookMode3?3:1)+')  🪙 '+coins+'  ⏱ '+(tm|0)+'s';$('h2').textContent='👨‍🏫 '+(T?Math.hypot(T.x-P.x,T.z-P.z).toFixed(0):'?')+'m '+(boost>0?'⚡':'')+(tf>0?'🔒':'')+(ts>0?'🐌':'')+(pen>0?'😡':'');$('c1').textContent='사이다 ×'+inv.s;$('c2').textContent='수갑 ×'+inv.h;$('c3').textContent='토마토 ×'+inv.t;$('c4').textContent='방망이 ×'+inv.b;$('c5').textContent='글록 ×'+inv.g}
+function hud(){$('h1').textContent='📚 '+solved+'/20  ⏱ '+(tm|0)+'s'+(RM?'  👥'+(Object.keys(rem).length+1):'');$('h2').textContent='👨‍🏫 '+(T?Math.hypot(T.x-P.x,T.z-P.z).toFixed(0):'?')+'m '+(boost>0?'⚡':'')+(tf>0?'🔒':'')+(ts>0?'🐌':'')+(pen>0?'😡':'');$('c1').textContent=' 소다 ×'+inv.s;$('c2').textContent=' 수갑 ×'+inv.h;$('c3').textContent=' 토마토 ×'+inv.t}
 function use(i){if(!run||quiz)return;const d=Math.hypot(T.x-P.x,T.z-P.z);
- if(i===1&&inv.s){inv.s--;SND.play('soda');boost=8;toast('⚡ 소다! 8초간 이동 속도 증가')}
- else if(i===2&&inv.h){if(d>4)return toast('수갑은 선생님 가까이에서 사용하세요!');inv.h--;SND.play('cuff');tf=9;toast('⛓️ 선생님을 잠시 붙잡았어요!')}
- else if(i===3&&inv.t){if(d>10)return toast('토마토가 닿지 않을 거리예요!');inv.t--;SND.play('tomato');ts=6;toast('🍅 토마토 명중! 선생님이 느려져요')}
- else if(i===4&&inv.b){if(d>3.2)return toast('방망이는 가까이에서 사용하세요!');inv.b--;tf=5;SND.play('cuff');toast('🏏 방망이로 선생님을 잠시 기절시켰어요!')}
- else if(i===5&&inv.g){if(d>12)return toast('게임용 기절탄 사거리를 벗어났어요!');inv.g--;tf=7;SND.play('tomato');toast('🔫 기절탄 명중! 선생님이 멈췄어요!')}
- hud()}
-$('u1').onclick=()=>use(1);$('u2').onclick=()=>use(2);$('u3').onclick=()=>use(3);$('u4').onclick=()=>use(4);$('u5').onclick=()=>use(5);
-addEventListener('keydown',e=>{keys[e.code]=1;if(e.code=='KeyM')$('mt').click();if(e.code=='Digit1')use(1);if(e.code=='Digit2')use(2);if(e.code=='Digit3')use(3);if(e.code=='Digit4')use(4);if(e.code=='Digit5')use(5)});addEventListener('keyup',e=>keys[e.code]=0);
+if(i==1&&inv.s){inv.s--;SND.play('soda');boost=6;toast('⚡ 소다! 6초간 빨라집니다')}
+else if(i==2&&inv.h){if(d>4)return toast('수갑은 4m 안에서만 써요!');inv.h--;SND.play('cuff');tf=7;fnC++;fkK='h';mpSend();toast('⛓️ 선생님이 7초간 꼼짝 못해요')}
+else if(i==3&&inv.t){if(d>10)return toast('선생님이 너무 멀어요!');inv.t--;SND.play('tomato');ts=5;fnC++;fkK='t';mpSend();toast('🍅 명중! 선생님이 느려져요')}
+hud()}
+$('u1').onclick=()=>use(1);$('u2').onclick=()=>use(2);$('u3').onclick=()=>use(3);
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.code=='KeyM')$('mt').click();if(e.code=='Digit1')use(1);if(e.code=='Digit2')use(2);if(e.code=='Digit3')use(3)});addEventListener('keyup',e=>keys[e.code]=0);
 document.querySelectorAll('#pad button').forEach(b=>{b.onpointerdown=()=>keys[b.dataset.k]=1;b.onpointerup=b.onpointerleave=()=>keys[b.dataset.k]=0});
 $('c').onpointermove=e=>{if(e.buttons)yaw-=e.movementX*.006};
 function ask(it){quiz=it;$('qn').textContent='평균과 가능성 · '+(solved+1)+'/20';$('qq').textContent=it.q.q;$('qo').innerHTML='';
 it.q.o.forEach(v=>{const b=document.createElement('button');b.className='o';b.textContent=v;b.onclick=()=>{$('quiz').hidden=1;quiz=null;
-if(v==it.q.a){SND.play('correct');solved++;coins+=8;try{localStorage.setItem('teacher_escape_coins',String(coins))}catch(e){};if(solved==20){A.openExit(exitM);toast('🚪 출구가 열렸어요! 탈출하세요!')}else toast('정답! ✅ +8코인')}
-else{SND.play('wrong');pen=5;bookStack=0;toast('틀렸어요! 다음 책 3권으로 다시 도전하세요 😡')}hud()};$('qo').appendChild(b)});$('quiz').hidden=0}
-function showEndScreen(win){if(win){$('end').hidden=0;$('et').textContent='🎉 탈출 성공!';let t='';try{const k='tr_'+room;const a=JSON.parse(localStorage.getItem(k)||'[]');a.push({n:name,t:+tm.toFixed(1)});a.sort((x,y)=>x.t-y.t);a.length=Math.min(a.length,5);localStorage.setItem(k,JSON.stringify(a));t='<br>🏆 방 '+room+' 기록<br>'+a.map((x,i)=>(i+1)+'. '+x.n+' '+x.t+'초').join('<br>')}catch(e){}$('ed').innerHTML='기록: '+tm.toFixed(1)+'초'+t;return;} $('end').hidden=1;$('shop').hidden=0;$('coins').textContent='🪙 '+coins+' 코인';$('shopmsg').textContent='잡힌 보상 +25 코인을 받았어요. 아이템을 구매하고 재도전하세요.';}
-let jumpObjectUrl=null,jumpRequested=false;function showJumpFallback(message){$('jumpFallbackMsg').textContent=message||'MP4 영상을 선택해 주세요.';$('jumpFallback').hidden=0;$('jumpscare').hidden=1;$('skipJumpscare').hidden=1;}function finishJumpscare(){jumpRequested=false;const v=$('jumpscare');v.pause();v.hidden=1;$('skipJumpscare').hidden=1;$('jumpFallback').hidden=1;showEndScreen(false);}function playJumpVideo(){const v=$('jumpscare');$('jumpFallback').hidden=1;v.hidden=0;$('skipJumpscare').hidden=0;try{v.currentTime=0;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>showJumpFallback('브라우저가 자동재생을 막았어요. MP4를 다시 선택해 주세요.'));}catch(e){showJumpFallback('영상을 재생할 수 없어요. MP4 파일을 선택해 주세요.');}}$('jumpscare').addEventListener('ended',finishJumpscare);$('jumpscare').addEventListener('error',()=>{if(jumpRequested)showJumpFallback('jumpscare.mp4를 읽을 수 없어요. MP4 파일을 직접 선택해 주세요.');});$('chooseJumpFile').onclick=()=>$('jumpFile').click();$('jumpFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(jumpObjectUrl)URL.revokeObjectURL(jumpObjectUrl);jumpObjectUrl=URL.createObjectURL(f);const v=$('jumpscare');v.src=jumpObjectUrl;v.load();v.onloadeddata=playJumpVideo;v.onerror=()=>showJumpFallback('선택한 영상 파일을 재생할 수 없어요. MP4(H.264) 파일을 선택해 주세요.');});$('skipJumpscare').onclick=finishJumpscare;$('jumpToShop').onclick=finishJumpscare;
-function end(win){if(!run)return;run=0;if(win){SND.play('win');showEndScreen(true);return;}SND.play('lose');jumpRequested=true;if(!deathRewarded){coins+=25;deathRewarded=true;try{localStorage.setItem('teacher_escape_coins',String(coins));}catch(e){}}$('end').hidden=1;$('shop').hidden=1;const v=$('jumpscare');v.hidden=0;$('skipJumpscare').hidden=0;try{v.currentTime=0;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>showJumpFallback('영상 자동재생에 실패했어요. MP4 영상을 선택해 주세요.'));}catch(e){showJumpFallback('영상을 재생할 수 없어요. MP4 영상을 선택해 주세요.');}}
+if(v==it.q.a){SND.play('correct');sc.remove(it.m);items.splice(items.indexOf(it),1);SV.add(it.id);mySv.push(it.id);chk();if(solved<20)toast('정답! ✅');mpSend()}
+else{SND.play('wrong');pen=5;pnC++;it.cool=3;mpSend();toast('틀렸어요! 선생님이 빨라집니다 😡')}hud()};$('qo').appendChild(b)});$('quiz').hidden=0}
+function end(win){run=0;ST=win?'win':'dead';pr({g:0,st:ST,ft:win?+tm.toFixed(1):null,sv:mySv,pk:myPk});SND.play(win?'win':'lose');$('end').hidden=0;$('et').textContent=win?'🎉 탈출 성공!':'😱 선생님께 잡혔어요!';let t='';
+if(win){try{const k='tr_'+room;const a=JSON.parse(localStorage.getItem(k)||'[]');a.push({n:name,t:+tm.toFixed(1)});a.sort((x,y)=>x.t-y.t);a.length=Math.min(a.length,5);localStorage.setItem(k,JSON.stringify(a));t='<br>🏆 방 '+room+' 기록<br>'+a.map((x,i)=>(i+1)+'. '+x.n+' '+x.t+'초').join('<br>')}catch(e){}}
+$('ed').innerHTML=(win?'기록: '+tm.toFixed(1)+'초':'푼 문제 '+solved+'/20')+t+'<div id="rk" style="margin-top:8px;font-size:.9em"></div>';renderRk()}
 function upd(dt){tm+=dt;if(msgT>0&&(msgT-=dt)<=0)$('toast').textContent='';
 yaw+=(K('KeyA','ArrowLeft')-K('KeyD','ArrowRight'))*2.2*dt;
 const f=K('KeyW','ArrowUp')-K('KeyS','ArrowDown'),sp=boost>0?5.2:3.2;mv(-Math.sin(yaw)*f*sp*dt,-Math.cos(yaw)*f*sp*dt);
 boost-=dt;tf-=dt;ts-=dt;pen-=dt;cam.position.set(P.x,1.2+Math.sin(tm*9)*.03*Math.abs(f),P.z);cam.rotation.y=yaw;
 for(const it of [...items]){it.m.rotation.y+=dt*2;it.m.position.y=it.y+Math.sin(tm*3)*.05;it.cool-=dt;
-if(Math.hypot(it.m.position.x-P.x,it.m.position.z-P.z)<.6){if(it.t=='p'){sc.remove(it.m);items.splice(items.indexOf(it),1);bookStack++;SND.play('pickup');const needed=bookMode3?3:1;toast('📘 책 획득! '+bookStack+'/'+needed);if(bookStack>=needed){bookStack=0;ask({q:genQ(solved),m:null,cool:0});return}}else{inv[it.t]++;sc.remove(it.m);items.splice(items.indexOf(it),1);toast('아이템 획득!');SND.play('pickup')}}}
+if(Math.hypot(it.m.position.x-P.x,it.m.position.z-P.z)<.6){if(it.t=='p'){if(!(it.cool>0)){ask(it);return}}else{inv[it.t]++;sc.remove(it.m);items.splice(items.indexOf(it),1);toast('아이템 획득!');SND.play('pickup');myPk.push(it.id);mpSend()}}}
 if(Math.hypot(19.5-P.x,19.5-P.z)<.7){if(solved==20)return end(1);if(tm-exitWarn>3){exitWarn=tm;toast('먼저 문제 20개를 모두 풀어야 해요!')}}
-if((bt-=dt)<=0){bt=.25;dm=bfs()}
-if(tf<=0){const cx=T.x|0,cz=T.z|0;let tx=P.x,tz=P.z;
-if(cx!=(P.x|0)||cz!=(P.z|0)){let b=1e9;for(const[a,c]of D){const v=dm[cz+c][cx+a];if(v<b){b=v;tx=cx+a+.5;tz=cz+c+.5}}}
-const dx=tx-T.x,dz=tz-T.z,l=Math.hypot(dx,dz)||1,s=(tm<6?0:1.5+solved*.03)*(pen>0?1.25:1)*(ts>0?.3:1)*dt;T.x+=dx/l*Math.min(s,l);T.z+=dz/l*Math.min(s,l);tmesh.rotation.y=Math.atan2(dx,dz)}
+tkTick(dt);
 tmesh.position.set(T.x,Math.abs(Math.sin(tm*6))*.04,T.z);esp.position.set(T.x,0,T.z);esp.rotation.y=tm*2;
 const dd=Math.hypot(T.x-P.x,T.z-P.z);if(dd<.7)return end(0);if(dd<4&&tf<=0&&msgT<=0)toast('⚠️ 선생님이 가까워요!');hud()}
-const SHOP={s:{price:15,label:'사이다'},t:{price:10,label:'토마토'},h:{price:20,label:'수갑'},b:{price:25,label:'방망이'},g:{price:35,label:'글록(게임용 기절탄)'},bk:{price:30,label:'교과서 3개당 1문제 모드'}};
-document.querySelectorAll('[data-buy]').forEach(btn=>btn.onclick=()=>{const k=btn.dataset.buy,it=SHOP[k];if(coins<it.price){$('shopmsg').textContent='코인이 부족해요! 문제를 풀면 코인을 얻을 수 있어요.';return}coins-=it.price;if(k==='bk'){bookMode3=true;try{localStorage.setItem('teacher_escape_bookmode3','1');localStorage.setItem('teacher_escape_bookpermit','1')}catch(e){}}else{pendingInv[k]=(pendingInv[k]||0)+1;}try{localStorage.setItem('teacher_escape_coins',String(coins));localStorage.setItem('teacher_escape_items',JSON.stringify(pendingInv))}catch(e){}$('coins').textContent='🪙 '+coins+' 코인';$('shopmsg').textContent=it.label+' 구매 완료!'+(k==='bk'?' 이제 교과서 3권을 모아 문제 1개를 풀어요.':' 재도전하면 사용할 수 있어요.')});
-function sellItem(k,label,price){let sold=false;if(inv&&inv[k]>0){inv[k]--;sold=true}else if(pendingInv[k]>0){pendingInv[k]--;sold=true}if(!sold){$('shopmsg').textContent=label+'이(가) 없어요!';return}coins+=price;try{localStorage.setItem('teacher_escape_coins',String(coins));localStorage.setItem('teacher_escape_items',JSON.stringify(pendingInv))}catch(e){}$('coins').textContent='🪙 '+coins+' 코인';$('shopmsg').textContent=label+' 판매 완료! +'+price+'코인';if(run)hud()}$('sellSoda').onclick=()=>sellItem('s','사이다',8);$('sellTomato').onclick=()=>sellItem('t','토마토',5);
-$('revive').onclick=()=>{
-  // 재도전 시 점프스케어와 모든 결과/상점 오버레이를 먼저 닫습니다.
-  jumpRequested=false;
-  const video=$('jumpscare');
-  video.pause();
-  video.hidden=1;
-  $('skipJumpscare').hidden=1;
-  $('jumpFallback').hidden=1;
-  $('end').hidden=1;
-  $('shop').hidden=1;
-  $('quiz').hidden=1;
-  $('menu').hidden=1;
-  start(room);
-};
-$('shopmenu').onclick=()=>{$('shop').hidden=1;$('menu').hidden=0;run=0};
 $('mt').onclick=()=>{const c=$('mp');c.style.display=c.style.display=='none'?'block':'none'};
 function drawMap(){const c=$('mp'),x=c.getContext('2d'),q=c.width/N;x.clearRect(0,0,c.width,c.height);x.fillStyle='#8a8f9c';g.forEach((row,z)=>row.forEach((v,i)=>{if(v)x.fillRect(i*q,z*q,q,q)}));
-x.fillStyle='#4aa8ff';items.forEach(it=>{if(it.t=='p')x.fillRect(it.m.position.x*q-1.5,it.m.position.z*q-1.5,3,3)});x.fillStyle='#22cc55';x.fillRect(19*q,19*q,q,q);
+x.fillStyle='#4aa8ff';items.forEach(it=>{if(it.t=='p')x.fillRect(it.m.position.x*q-1.5,it.m.position.z*q-1.5,3,3)});Object.values(rem).forEach(a=>{x.fillStyle='#4fd3ff';x.fillRect(a.position.x*q-2,a.position.z*q-2,4,4)});x.fillStyle='#22cc55';x.fillRect(19*q,19*q,q,q);
 x.fillStyle='#ff3030';x.beginPath();x.arc(T.x*q,T.z*q,4+Math.sin(tm*8)*1.5,0,6.3);x.fill();
 x.save();x.translate(P.x*q,P.z*q);x.rotate(Math.atan2(-Math.cos(yaw),-Math.sin(yaw)));x.fillStyle='#ffe066';x.beginPath();x.moveTo(6,0);x.lineTo(-4,-3.5);x.lineTo(-4,3.5);x.fill();x.restore()}
+/* ===== 멀티플레이: room capability (같은 방 코드 = 같은 방). 선생님은 방장(가장 작은 peer)이 계산하고, 위치·푼 문제·아이템은 presence로 공유 ===== */
+let RM=null,rdv=0,ST='play',SV=new Set(),mySv=[],myPk=[],taken=new Set(),rem={},seenF={},seenP={},wasHost=false,pnC=0,fnC=0,fkK='',pt=0,exOpen=0;
+const pr=o=>{try{RM&&RM.presence(o).catch(()=>{})}catch(e){}};
+const mpSend=()=>pr({sv:mySv,pk:myPk,pn:pnC,fn:fnC,fk:fkK});
+const allP=()=>RM&&rdv?RM.peers().filter(p=>p.kind=='viewer'&&p.presence.rd===rdv):[];
+const hostOf=ps=>{let b=null;for(const p of ps)if(p.presence.g==1&&(!b||p.peer<b.peer))b=p;return b};
+function chk(){solved=SV.size;if(solved>=20&&!exOpen){exOpen=1;A.openExit(exitM);toast('🚪 출구가 열렸어요! 탈출하세요!')}}
+function nameTag(t){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.font='bold 34px sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=6;x.strokeStyle='#000';x.fillStyle='#fff';x.strokeText(t,128,34);x.fillText(t,128,34);
+const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true,fog:false}));s.scale.set(1.3,.32,1);s.position.y=1.75;s.renderOrder=998;return s}
+function mkAv(id){let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))%360;const col=new THREE.Color().setHSL(h/360,.7,.55),g=new THREE.Group(),m=c=>new THREE.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:.25});
+const b=new THREE.Mesh(new THREE.BoxGeometry(.42,.7,.26),m(col));b.position.y=.75;const hd=new THREE.Mesh(new THREE.SphereGeometry(.18,12,10),m(0xf0c8a0));hd.position.y=1.28;
+[-.1,.1].forEach(x=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.16,.4,.18),m(0x333344));l.position.set(x,.2,0);g.add(l)});g.add(b,hd);return g}
+function mpPull(dt,hb,host){const oth=allP().filter(p=>!p.sameTab),seen={};
+for(const p of oth){const q=p.presence;(q.pk||[]).forEach(i=>taken.add(i));(q.sv||[]).forEach(i=>{taken.add(i);SV.add(i)});
+if(q.st=='play'||q.st=='dead'){seen[p.peer]=1;let a=rem[p.peer];if(!a){a=rem[p.peer]=mkAv(p.peer);a.position.set(q.x||1.5,0,q.z||1.5);sc.add(a)}
+if(a.userData.n!==q.n){if(a.userData.t)a.remove(a.userData.t);a.userData.t=nameTag(String(q.n||'?').slice(0,8));a.add(a.userData.t);a.userData.n=q.n}
+const k=Math.min(1,dt*10);a.position.x+=((q.x||0)-a.position.x)*k;a.position.z+=((q.z||0)-a.position.z)*k;a.rotation.y=(q.y||0)+Math.PI;a.scale.y=q.st=='dead'?.4:1}}
+for(const k in rem)if(!seen[k]){sc.remove(rem[k]);delete rem[k]}
+for(const it of [...items])if(taken.has(it.id)){sc.remove(it.m);items.splice(items.indexOf(it),1)}
+chk();
+if(host){if(!wasHost){wasHost=true;oth.forEach(p=>{seenF[p.peer]=p.presence.fn||0;seenP[p.peer]=p.presence.pn||0})}
+for(const p of oth){const q=p.presence;if((q.fn||0)>(seenF[p.peer]||0)){seenF[p.peer]=q.fn;if(q.fk=='h')tf=7;else if(q.fk=='t')ts=5}if((q.pn||0)>(seenP[p.peer]||0)){seenP[p.peer]=q.pn;pen=5}}}
+else{wasHost=false;const q=hb.presence;if(q.tx!=null){const k=Math.min(1,dt*8),dx=q.tx-T.x,dz=q.tz-T.z;if(Math.abs(dx)+Math.abs(dz)>.02)tmesh.rotation.y=Math.atan2(dx,dz);T.x+=dx*k;T.z+=dz*k;tf=q.tf||0;ts=q.ts||0}}
+return oth.filter(p=>p.presence.st=='play').map(p=>({x:p.presence.x,z:p.presence.z}))}
+function simT(dt,pl){if(!pl.length)return;if((bt-=dt)<=0){bt=.25;dm=bfs(pl)}if(tf>0)return;
+const cx=T.x|0,cz=T.z|0;let tg=pl[0],bd=1e9;for(const p of pl){const d=Math.hypot(p.x-T.x,p.z-T.z);if(d<bd){bd=d;tg=p}}
+let tx=tg.x,tz=tg.z;if(!pl.some(p=>(p.x|0)==cx&&(p.z|0)==cz)){let b=1e9;for(const[a,c]of D){const v=dm[cz+c][cx+a];if(v<b){b=v;tx=cx+a+.5;tz=cz+c+.5}}}
+const dx=tx-T.x,dz=tz-T.z,l=Math.hypot(dx,dz)||1,s=(tm<6?0:1.5+solved*.03)*(pen>0?1.25:1)*(ts>0?.3:1)*dt;T.x+=dx/l*Math.min(s,l);T.z+=dz/l*Math.min(s,l);tmesh.rotation.y=Math.atan2(dx,dz)}
+function tkTick(dt){let host=true,pl=ST=='play'?[P]:[];
+if(RM){const hb=hostOf(allP());host=!hb||hb.sameTab;pl=pl.concat(mpPull(dt,hb,host));
+if((pt-=dt)<=0){pt=.1;const o={x:+P.x.toFixed(2),z:+P.z.toFixed(2),y:+yaw.toFixed(2)};if(host){o.tx=+T.x.toFixed(2);o.tz=+T.z.toFixed(2);o.tf=+Math.max(0,tf).toFixed(1);o.ts=+Math.max(0,ts).toFixed(1)}pr(o)}}
+if(host)simT(dt,pl)}
 function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000||0,.05);last=t;snd(dt);if(!run)return;if(!quiz){upd(dt);if(run)drawMap()}ren.render(sc,cam)}
 requestAnimationFrame(loop);
 </script></body></html>
